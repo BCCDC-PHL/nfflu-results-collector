@@ -264,6 +264,7 @@ Nextclade's own names, in this order:
 - Phenotype: `glycosylation`, `RBD` (H3 HA), `NAI` (NA), `cleavage_site`, `polybasic_cleavage_site` (H5)
 - Core: QC, mutation and alignment columns shared by every dataset, plus
   `founderMuts[...]` for the `clade`, `legacy-clade` and `proposedSubclade` keys
+- Software: `nextclade_version`, from nf-flu's `software_versions.yml`; empty if that file is missing
 
 A column a dataset doesn't produce is empty. `index` and the
 `relativeMutations['<reference strain>']` columns are dropped, because the

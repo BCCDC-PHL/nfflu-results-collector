@@ -133,6 +133,8 @@ class Nfflu_Results_Collector:
             logging.warning(json.dumps({"event_type": "nextclade_results_empty", "analysis_dir": analysis_dir}))
             nextclade_df = pd.DataFrame(columns=schema.NEXTCLADE_RESULTS_COLUMNS)
 
+        nextclade_df["nextclade_version"] = sources.PROVENANCE_SOURCE.parse(analysis_dir, self.config)["nextclade_version"]
+
         output_dir = os.path.dirname(nextclade_output_path)
         if output_dir != '' and not os.path.exists(output_dir):
             os.makedirs(output_dir, exist_ok=True)

@@ -140,6 +140,7 @@ def test_collect_nextclade_results_writes_tsv(analysis_dir, tmp_path):
     df = pd.read_csv(output_path, sep="\t")
     assert set(df["sample"]) == set(SAMPLE_IDS)
     assert list(df.columns) == schema.NEXTCLADE_RESULTS_COLUMNS
+    assert set(df["nextclade_version"]) == {"3.11.0"}
 
 
 def _rewrite_nextclade_tsv(analysis_dir, sample, columns):
