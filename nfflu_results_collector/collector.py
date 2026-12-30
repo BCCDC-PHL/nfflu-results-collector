@@ -142,6 +142,35 @@ class Nfflu_Results_Collector:
         nextclade_df.to_csv(nextclade_output_path, sep='\t', index=False)
         logging.info(json.dumps({"event_type": "nextclade_results_written", "output_path": nextclade_output_path}))
 
+    def collect_genoflu_results(self, analysis_dir, output_genoflu_file):
+        """Collect the per-sample GenoFLU TSVs into one TSV, one row per sample GenoFLU reported on.
+
+        The header is written even when there are no rows, so runs stack directly.
+        """
+        dfs = []
+        for genoflu_path in sorted(glob.glob(layouts.output_path(analysis_dir, "genoflu", layout=self.config["layout"]))):
+            try:
+                df = pd.read_csv(genoflu_path, sep='\t', dtype=str, keep_default_na=False)
+            except Exception as e:
+                logging.warning(json.dumps({"event_type": "genoflu_file_read_error", "genoflu_file": genoflu_path, "error": str(e)}))
+                continue
+            # GenoFLU's own sample column loses leading zeros, so take the name from the file.
+            dfs.append(df.assign(sample=os.path.basename(genoflu_path).removesuffix('.genoflu.tsv')))
+
+        if not dfs:
+            logging.warning(json.dumps({"event_type": "genoflu_results_empty", "analysis_dir": analysis_dir}))
+
+        genoflu_df = pd.concat(dfs, ignore_index=True) if dfs else pd.DataFrame(columns=schema.GENOFLU_RESULTS_COLUMNS)
+        genoflu_df["genoflu_version"] = sources.PROVENANCE_SOURCE.parse(analysis_dir, self.config)["genoflu_version"]
+        genoflu_df = schema.order_and_validate(genoflu_df, schema.GENOFLU_RESULTS_COLUMNS)
+
+        output_dir = os.path.dirname(output_genoflu_file)
+        if output_dir != '':
+            os.makedirs(output_dir, exist_ok=True)
+
+        genoflu_df.to_csv(output_genoflu_file, sep='\t', index=False)
+        logging.info(json.dumps({"event_type": "genoflu_results_written", "output_path": output_genoflu_file, "sample_count": len(genoflu_df)}))
+
     def collect_mixture_report(self, analysis_dir, output_mixture_file, *, sample_ids=None):
         """Collect per-sample mixture reports into one file, one row per sample.
 

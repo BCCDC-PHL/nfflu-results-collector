@@ -126,6 +126,16 @@ NEXTCLADE_RESULTS_COLUMNS = (
     + ["nextclade_version"]
 )
 
+
+# The collected GenoFLU results: GenoFLU's own columns, then the version.
+GENOFLU_RESULTS_COLUMNS = [
+    "sample", "date", "File Name", "Genotype", "Genotype List Used, >=98.0%",
+    "Genotype Sample Title List", "Genotype Percent Match List", "Genotype Mismatch List",
+    "Genotype Average Depth of Coverage List",
+    "genoflu_version",
+]
+
+
 def _num(s):
     """Non-null values as numbers, with anything unparseable as NaN, so a
     check never raises on a column that has gone to strings."""

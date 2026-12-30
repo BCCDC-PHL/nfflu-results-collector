@@ -220,6 +220,30 @@ def test_a_nextclade_tsv_without_a_clade_column_is_skipped(analysis_dir, tmp_pat
     assert set(df["sample"]) == set(SAMPLE_IDS) - {SAMPLE_CONTROL}
 
 
+@pytest.mark.parametrize("layout", ["stage", "sample"])
+def test_collect_genoflu_results_writes_tsv(tmp_path, layout):
+    """Samples without a readable GenoFLU file get no row, and the sample name comes from the file name."""
+    analysis_dir = build_fixture(tmp_path / layout, layout=layout)
+    genoflu_path = Path(layouts.output_path(analysis_dir, "genoflu", sample=SAMPLE_STANDARD, layout=layout))
+    genoflu_path.write_text(genoflu_path.read_text().replace(f"\n{SAMPLE_STANDARD}\t", "\n7\t"))
+    Path(layouts.output_path(analysis_dir, "genoflu", sample=SAMPLE_SALVAGE, layout=layout)).write_text("")
+    output_path = tmp_path / "nested" / "genoflu.tsv"
+
+    Nfflu_Results_Collector({"layout": layout}).collect_genoflu_results(str(analysis_dir), str(output_path))
+
+    df = pd.read_csv(output_path, sep="\t", dtype=str)
+    assert list(df.columns) == schema.GENOFLU_RESULTS_COLUMNS
+    assert set(df["sample"]) == set(SAMPLE_IDS) - {SAMPLE_CONTROL, SAMPLE_SALVAGE}
+    assert df.set_index("sample").loc[SAMPLE_STANDARD, "Genotype"] == "B3.6"
+    assert set(df["genoflu_version"]) == {"1.8.1"}
+
+
+def test_collect_genoflu_results_writes_a_header_when_there_are_none(tmp_path):
+    output_path = tmp_path / "genoflu.tsv"
+    Nfflu_Results_Collector().collect_genoflu_results(str(tmp_path / "empty_analysis"), str(output_path))
+    assert output_path.read_text() == "\t".join(schema.GENOFLU_RESULTS_COLUMNS) + "\n"
+
+
 def test_collect_run_summary_creates_missing_output_directory(analysis_dir, tmp_path):
     output_path = tmp_path / "does" / "not" / "exist" / "run_summary.csv"
     collector = Nfflu_Results_Collector()
