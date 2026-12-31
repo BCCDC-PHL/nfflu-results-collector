@@ -14,6 +14,7 @@ def main():
     parser.add_argument('-O', '--output-mixture', help='Path to output mixture report CSV file')
     parser.add_argument('-s', '--output-symlinks', help='Path to output symlinks directory')
     parser.add_argument('-n', '--output-nextclade', help='Path to output Nextclade CSV file')
+    parser.add_argument('-g', '--output-genoflu', help='Path to output GenoFLU TSV file')
     parser.add_argument('-a', '--auto-nfflu', action='store_true', help='Run on auto-nfflu results structure')
     parser.add_argument('-c', '--config', help='Path to a user config file (YAML or JSON) overriding packaged defaults')
     parser.add_argument('--log-level', default='INFO', help='Logging level (default: INFO)')
@@ -36,6 +37,8 @@ def main():
         collector.symlink_consensus_fastas(args.analysis_dir, args.output_symlinks)
     if args.output_nextclade:
         collector.collect_nextclade_results(args.analysis_dir, args.output_nextclade)
+    if args.output_genoflu:
+        collector.collect_genoflu_results(args.analysis_dir, args.output_genoflu)
 
 if __name__ == "__main__":
     sys.exit(main())

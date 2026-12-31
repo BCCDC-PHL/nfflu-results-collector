@@ -67,6 +67,7 @@ nfflu-results-collector \
   -O /path/to/output/mixture_report.csv \
   -s /path/to/output/consensus_symlinks \
   -n /path/to/output/nextclade.tsv \
+  -g /path/to/output/genoflu.tsv \
   -c /path/to/config.yaml \
   --auto-nfflu \
   --log-level DEBUG
@@ -80,6 +81,7 @@ nfflu-results-collector \
 - `-O, --output-mixture`: Path for optional mixture report CSV file
 - `-s, --output-symlinks`: Directory path for creating consensus FASTA symlinks
 - `-n, --output-nextclade`: Path for optional aggregated Nextclade TSV export, with a fixed column set (see [Nextclade TSV](#nextclade-tsv))
+- `-g, --output-genoflu`: Path for optional combined GenoFLU TSV, with a fixed column set (see [GenoFLU TSV](#genoflu-tsv))
 - `-a, --auto-nfflu`: Enable auto-nfflu mode (sample discovery from `start_samplesheet.csv`; merges in `pipeline_status.csv` if present)
 - `-c, --config`: Path to a user config file (YAML or JSON) overriding packaged defaults -- see [Configuration](#configuration)
 - `--log-level`: Logging verbosity (default: INFO; options: DEBUG, INFO, WARNING, ERROR)
@@ -273,6 +275,14 @@ undeclared column, such as one added by a new dataset version, is appended
 after the schema with an `unexpected_nextclade_columns_found` warning; add it to
 `schema.py` to make it permanent.
 
+### GenoFLU TSV
+
+Optional output (`-g`) with one row per sample that has a GenoFLU file. Columns are
+GenoFLU's own, in its order, followed by `genoflu_version` from nf-flu's
+`software_versions.yml` (`schema.GENOFLU_RESULTS_COLUMNS`). `sample` comes from the
+file name. Runs with no GenoFLU output get a header-only file. The `GenoFLU_*`
+columns in the summary CSV are read from the same per-sample files.
+
 ## Configuration
 
 Configuration is layered: packaged defaults (`nfflu_results_collector/config/defaults.json`)
@@ -329,7 +339,7 @@ nfflu-results-collector/
 │   ├── sources.py           # ResultSource registry: one parser per result
 │   │                         # type (subtype, idxstats, completeness, ...)
 │   ├── sample_id.py         # FastQID -> {CID, Plate, Index, Well} parsing
-│   ├── schema.py            # CANONICAL_COLUMNS and NEXTCLADE_RESULTS_COLUMNS (the declared output contracts)
+│   ├── schema.py            # CANONICAL_COLUMNS, NEXTCLADE_RESULTS_COLUMNS and GENOFLU_RESULTS_COLUMNS (the declared output contracts)
 │   │                         # and order_and_validate()
 │   ├── nextclade.py         # Nextclade-specific collection/filtering
 │   ├── auto.py               # auto-nfflu sample discovery + pipeline_status.csv merge

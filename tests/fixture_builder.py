@@ -17,6 +17,7 @@ import os
 import textwrap
 
 import nfflu_results_collector.layouts as layouts
+import nfflu_results_collector.schema as schema
 
 RUN_ID = "250101_M00123_0001_000000000-ABCDE"
 ANALYSIS_TYPE = "short"
@@ -212,8 +213,8 @@ def _build_genoflu(analysis_dir, layout):
     }
     for sample, (genotype, seg_list) in genotypes.items():
         path = layouts.output_path(analysis_dir, "genoflu", sample=sample, layout=layout)
-        content = "Genotype\tGenotype List Used, >=98.0%\n"
-        content += f"{genotype}\t{seg_list}\n"
+        content = "\t".join(schema.GENOFLU_RESULTS_COLUMNS[:-1]) + "\n"
+        content += f"{sample}\t2025-01-02\t{sample}.consensus.fasta\t{genotype}\t{seg_list}\t\t\t\t\n"
         _write(path, content)
 
 
